@@ -18,6 +18,8 @@ openai
 python-dotenv
 requests
 httpx # <-- Add async HTTP client
+boto3 # <-- Add AWS SDK for Bedrock integration
+botocore # <-- Add AWS Core library
 
 # Agentic Layer & Schemas
 pydantic

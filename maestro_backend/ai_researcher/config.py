@@ -443,6 +443,20 @@ PROVIDER_CONFIG = {
         "light_model": "custom-fast-model",
         "heavy_model": "custom-mid-model",
         "beast_model": "custom-intelligent-model"
+    },
+    "bedrock": {
+        # AWS Bedrock provider configuration
+        # Credentials are handled via AWS SDK credentials chain
+        "aws_profile_name": os.getenv("AWS_PROFILE"),
+        "aws_region": os.getenv("AWS_REGION", "eu-central-1"),
+        "fast_model": "amazon.nova-micro-v1:0",
+        "mid_model": "anthropic.claude-3-5-haiku-20241022-v1:0",
+        "intelligent_model": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        "verifier_model": "anthropic.claude-3-5-haiku-20241022-v1:0",
+        # Add aliases for backward compatibility
+        "light_model": "amazon.nova-micro-v1:0",
+        "heavy_model": "anthropic.claude-3-5-haiku-20241022-v1:0",
+        "beast_model": "anthropic.claude-3-5-sonnet-20241022-v2:0"
     }
 }
 
