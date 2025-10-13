@@ -14,7 +14,24 @@ MAESTRO supports multiple AI providers and allows flexible configuration:
 
 ## Supported Providers
 
-### Custom Provider (Recommended)
+### AWS Bedrock (Recommended for EU)
+
+Access to foundation models from Amazon, Anthropic, Meta, Mistral AI, Cohere, and AI21 Labs in EU regions. See [AWS Bedrock Configuration](aws-bedrock.md) for detailed setup.
+
+**Key Features:**
+- All foundation models in EU regions (eu-central-1, eu-west-1, eu-north-1)
+- Extended reasoning/thinking (Claude 3.5 Sonnet v2)
+- Prompt caching for cost optimization
+- Native tool/function calling
+- No API keys needed (uses AWS credentials chain)
+
+**Quick Setup:**
+1. Configure AWS credentials (IAM role or profile)
+2. Request model access in AWS Bedrock console
+3. Select "AWS Bedrock" as provider in MAESTRO
+4. Choose models from 45+ available options
+
+### Custom Provider (Recommended for flexibility)
 
 Connect to any OpenAI-compatible API endpoint. This is the most flexible option.
 

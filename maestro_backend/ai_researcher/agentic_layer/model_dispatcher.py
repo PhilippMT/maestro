@@ -15,6 +15,15 @@ from ai_researcher.dynamic_config import get_model_name
 from ai_researcher.user_context import get_user_settings
 from ai_researcher.global_semaphore import get_global_llm_semaphore
 
+# Import Bedrock client for AWS Bedrock integration
+try:
+    from ai_researcher.bedrock_client import BedrockClient
+    from ai_researcher.bedrock_config import get_bedrock_model_config
+    BEDROCK_AVAILABLE = True
+except ImportError:
+    BEDROCK_AVAILABLE = False
+    logger.warning("AWS Bedrock integration not available. Install boto3 to enable Bedrock support.")
+
 # Configure logging - respect LOG_LEVEL environment variable
 logger = logging.getLogger(__name__)
 
@@ -28,6 +37,7 @@ class ModelDispatcher:
         self.max_retries = config.MAX_RETRIES
         self.retry_delay = config.RETRY_DELAY
         self.clients: Dict[str, Optional[AsyncOpenAI]] = {}
+        self.bedrock_client: Optional[BedrockClient] = None  # Bedrock client
         self.semaphore = semaphore
         self.context_manager = context_manager
         self.model_pricing_cache: Dict[str, Dict[str, Decimal]] = {}
@@ -42,6 +52,11 @@ class ModelDispatcher:
         logger.info(f"Dispatcher initializing for user with providers: {providers_in_use}")
 
         for provider_name in providers_in_use:
+            # Handle Bedrock separately
+            if provider_name == "bedrock":
+                self._initialize_bedrock_client(user_settings)
+                continue
+            
             # Get base config from config.py
             provider_details = config.PROVIDER_CONFIG.get(provider_name, {}).copy()
             logger.info(f"[DEBUG] Base config for {provider_name}: {provider_details}")
@@ -90,6 +105,39 @@ class ModelDispatcher:
             except Exception as e:
                 logger.error(f"Error initializing AsyncOpenAI client for provider {provider_name}: {e}", exc_info=True)
                 self.clients[provider_name] = None
+    
+    def _initialize_bedrock_client(self, user_settings: Dict[str, Any]):
+        """Initialize AWS Bedrock client with user configuration."""
+        if not BEDROCK_AVAILABLE:
+            logger.warning("Bedrock client requested but boto3 is not available")
+            return
+        
+        try:
+            # Extract Bedrock configuration from user settings
+            ai_endpoints = user_settings.get("ai_endpoints", {})
+            advanced_models = ai_endpoints.get("advanced_models", {})
+            
+            # Get AWS configuration from any model that uses Bedrock
+            aws_profile_name = None
+            aws_region = None
+            
+            for model_config in advanced_models.values():
+                if model_config.get("provider") == "bedrock":
+                    aws_profile_name = model_config.get("aws_profile_name")
+                    aws_region = model_config.get("aws_region")
+                    if aws_profile_name or aws_region:
+                        break
+            
+            # Initialize Bedrock client
+            self.bedrock_client = BedrockClient(
+                aws_profile_name=aws_profile_name,
+                region_name=aws_region,
+                timeout=int(config.LLM_REQUEST_TIMEOUT)
+            )
+            logger.info(f"AWS Bedrock client initialized with profile={aws_profile_name}, region={aws_region}")
+        except Exception as e:
+            logger.error(f"Failed to initialize Bedrock client: {e}", exc_info=True)
+            self.bedrock_client = None
 
     def _get_providers_from_settings(self) -> set:
         """Determines which providers to configure based on user and global settings."""
@@ -149,7 +197,7 @@ class ModelDispatcher:
         return config_data if config_data else None
 
     async def cleanup(self):
-        """Cleanup method to properly close all AsyncOpenAI clients."""
+        """Cleanup method to properly close all AsyncOpenAI clients and Bedrock client."""
         for provider_name, client in self.clients.items():
             if client is not None:
                 try:
@@ -160,6 +208,14 @@ class ModelDispatcher:
                 except Exception as e:
                     logger.warning(f"Error closing AsyncOpenAI client for provider {provider_name}: {e}")
         self.clients.clear()
+        
+        # Clean up Bedrock client
+        if self.bedrock_client:
+            try:
+                self.bedrock_client.close()
+                logger.debug("Closed Bedrock client")
+            except Exception as e:
+                logger.warning(f"Error closing Bedrock client: {e}")
 
     def _get_or_create_client(self, provider_name: str, current_user_settings: Optional[Dict[str, Any]]) -> Optional[AsyncOpenAI]:
         """
@@ -281,6 +337,14 @@ class ModelDispatcher:
             logger.error(f"Model configuration missing or incomplete for model type '{model_type}'.")
             raise ValueError(f"No valid model configured for '{model_type}'. User settings exist but values may be incomplete.")
 
+        # Handle Bedrock provider separately - return special marker
+        if provider_name == "bedrock":
+            if not self.bedrock_client:
+                logger.error("Bedrock provider requested but Bedrock client is not initialized.")
+                return None, None, None
+            # Return a marker to indicate Bedrock (we'll handle it specially in dispatch)
+            return "BEDROCK", model_name, provider_name
+        
         # Get the client for the determined provider, but check if we need fresh credentials
         client = self._get_or_create_client(provider_name, current_user_settings)
         if not client:
@@ -571,7 +635,7 @@ class ModelDispatcher:
         try:
             logger.info("[DEBUG] Dispatch request parameters: "
                          f"Provider={provider_name}, "
-                         f"BaseURL={getattr(client, 'base_url', None)}, "
+                         f"BaseURL={getattr(client, 'base_url', None) if client != 'BEDROCK' else 'AWS Bedrock'}, "
                          f"Model={selected_model_name}, "
                          f"AgentMode={effective_agent_mode}, "
                          f"MaxTokens={max_tokens_for_call}, "
@@ -597,27 +661,81 @@ class ModelDispatcher:
                     f"agent_mode={effective_agent_mode}|timestamp={start_time}"
                 )
                 
-                # Use the selected ASYNC client instance and await the call
-                # Apply BOTH user semaphore AND global semaphore to limit concurrent requests
-                # User semaphore limits per-user concurrency, global limits total server load
-                global_semaphore = get_global_llm_semaphore()
-                
-                if self.semaphore and global_semaphore:
-                    # Acquire both semaphores - user limit AND global limit
-                    async with self.semaphore:
+                # Handle Bedrock provider specially
+                if client == "BEDROCK" and provider_name == "bedrock":
+                    # Call Bedrock Converse API
+                    global_semaphore = get_global_llm_semaphore()
+                    
+                    # Call Bedrock with semaphores
+                    if self.semaphore and global_semaphore:
+                        async with self.semaphore:
+                            async with global_semaphore:
+                                bedrock_response = await self.bedrock_client.converse(
+                                    model_id=selected_model_name,
+                                    messages=messages,
+                                    max_tokens=max_tokens_for_call,
+                                    temperature=temperature_for_call,
+                                    tools=tools,
+                                    tool_choice=tool_choice,
+                                    thinking_level=thinking_level if thinking_level else None
+                                )
+                    elif self.semaphore:
+                        async with self.semaphore:
+                            bedrock_response = await self.bedrock_client.converse(
+                                model_id=selected_model_name,
+                                messages=messages,
+                                max_tokens=max_tokens_for_call,
+                                temperature=temperature_for_call,
+                                tools=tools,
+                                tool_choice=tool_choice,
+                                thinking_level=thinking_level if thinking_level else None
+                            )
+                    elif global_semaphore:
+                        async with global_semaphore:
+                            bedrock_response = await self.bedrock_client.converse(
+                                model_id=selected_model_name,
+                                messages=messages,
+                                max_tokens=max_tokens_for_call,
+                                temperature=temperature_for_call,
+                                tools=tools,
+                                tool_choice=tool_choice,
+                                thinking_level=thinking_level if thinking_level else None
+                            )
+                    else:
+                        bedrock_response = await self.bedrock_client.converse(
+                            model_id=selected_model_name,
+                            messages=messages,
+                            max_tokens=max_tokens_for_call,
+                            temperature=temperature_for_call,
+                            tools=tools,
+                            tool_choice=tool_choice,
+                            thinking_level=thinking_level if thinking_level else None
+                        )
+                    
+                    # Convert Bedrock response to OpenAI-compatible format
+                    response = self._convert_bedrock_response_to_openai(bedrock_response)
+                else:
+                    # Use the selected ASYNC client instance and await the call
+                    # Apply BOTH user semaphore AND global semaphore to limit concurrent requests
+                    # User semaphore limits per-user concurrency, global limits total server load
+                    global_semaphore = get_global_llm_semaphore()
+                    
+                    if self.semaphore and global_semaphore:
+                        # Acquire both semaphores - user limit AND global limit
+                        async with self.semaphore:
+                            async with global_semaphore:
+                                response = await client.chat.completions.create(**request_params)
+                    elif self.semaphore:
+                        # Only user semaphore
+                        async with self.semaphore:
+                            response = await client.chat.completions.create(**request_params)
+                    elif global_semaphore:
+                        # Only global semaphore
                         async with global_semaphore:
                             response = await client.chat.completions.create(**request_params)
-                elif self.semaphore:
-                    # Only user semaphore
-                    async with self.semaphore:
+                    else:
+                        # No semaphores
                         response = await client.chat.completions.create(**request_params)
-                elif global_semaphore:
-                    # Only global semaphore
-                    async with global_semaphore:
-                        response = await client.chat.completions.create(**request_params)
-                else:
-                    # No semaphores
-                    response = await client.chat.completions.create(**request_params)
                 end_time = time.time()
                 duration = end_time - start_time
                 
@@ -1034,6 +1152,109 @@ class ModelDispatcher:
         # This part should ideally not be reached if logic above is correct, but serves as a fallback.
         logger.error("LLM call failed after all retries (reached end of dispatch function).")
         return None, None
+    
+    def _convert_bedrock_response_to_openai(self, bedrock_response: Dict[str, Any]) -> Any:
+        """
+        Convert AWS Bedrock Converse API response to OpenAI ChatCompletion format.
+        
+        Bedrock response structure:
+        {
+            'output': {
+                'message': {
+                    'role': 'assistant',
+                    'content': [{'text': 'response text'}]
+                }
+            },
+            'usage': {
+                'inputTokens': 100,
+                'outputTokens': 50,
+                'totalTokens': 150
+            },
+            'stopReason': 'end_turn'
+        }
+        
+        OpenAI response structure:
+        {
+            'choices': [{
+                'message': {
+                    'role': 'assistant',
+                    'content': 'response text'
+                },
+                'finish_reason': 'stop'
+            }],
+            'usage': {
+                'prompt_tokens': 100,
+                'completion_tokens': 50,
+                'total_tokens': 150
+            }
+        }
+        """
+        from types import SimpleNamespace
+        
+        # Extract message from Bedrock response
+        output = bedrock_response.get('output', {})
+        message_data = output.get('message', {})
+        content_list = message_data.get('content', [])
+        
+        # Extract text content
+        content_text = ""
+        tool_calls = []
+        
+        for content_item in content_list:
+            if 'text' in content_item:
+                content_text += content_item['text']
+            elif 'toolUse' in content_item:
+                # Handle tool calls
+                tool_use = content_item['toolUse']
+                tool_calls.append({
+                    'id': tool_use.get('toolUseId', ''),
+                    'type': 'function',
+                    'function': {
+                        'name': tool_use.get('name', ''),
+                        'arguments': json.dumps(tool_use.get('input', {}))
+                    }
+                })
+        
+        # Extract usage information
+        usage_data = bedrock_response.get('usage', {})
+        usage = SimpleNamespace(
+            prompt_tokens=usage_data.get('inputTokens', 0),
+            completion_tokens=usage_data.get('outputTokens', 0),
+            total_tokens=usage_data.get('totalTokens', 0)
+        )
+        
+        # Map stop reason
+        stop_reason = bedrock_response.get('stopReason', 'end_turn')
+        finish_reason_map = {
+            'end_turn': 'stop',
+            'max_tokens': 'length',
+            'tool_use': 'tool_calls',
+            'content_filtered': 'content_filter'
+        }
+        finish_reason = finish_reason_map.get(stop_reason, 'stop')
+        
+        # Build OpenAI-compatible message
+        message = SimpleNamespace(
+            role='assistant',
+            content=content_text if content_text else None,
+            tool_calls=tool_calls if tool_calls else None
+        )
+        
+        # Build choice
+        choice = SimpleNamespace(
+            message=message,
+            finish_reason=finish_reason,
+            index=0
+        )
+        
+        # Build full response
+        response = SimpleNamespace(
+            choices=[choice],
+            usage=usage,
+            model=bedrock_response.get('model', 'bedrock-model')
+        )
+        
+        return response
 
     async def dispatch_stream(
         self,

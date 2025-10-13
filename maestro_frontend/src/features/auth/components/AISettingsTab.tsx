@@ -441,6 +441,7 @@ export const AISettingsTab: React.FC = () => {
                     <SelectContent>
                       <SelectItem value="openrouter">OpenRouter</SelectItem>
                       <SelectItem value="openai">OpenAI API</SelectItem>
+                      <SelectItem value="bedrock">AWS Bedrock</SelectItem>
                       <SelectItem value="custom">Custom Provider</SelectItem>
                     </SelectContent>
                   </Select>
@@ -557,6 +558,66 @@ export const AISettingsTab: React.FC = () => {
                         className="text-blue-600 hover:underline"
                       >
                         OpenAI Platform
+                      </a>
+                    </p>
+                  </div>
+                )}
+
+                {enabledProvider === 'bedrock' && (
+                  <div className="space-y-3 pl-3 border-l-2 border-orange-200 bg-orange-50/30 rounded-r-lg p-3">
+                    <p className="text-xs text-muted-foreground mb-2">
+                      Access foundation models from AWS Bedrock in EU regions.
+                    </p>
+                    <div className="grid grid-cols-1 gap-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="aws-profile" className="text-sm">AWS Profile (Optional)</Label>
+                        <Input
+                          id="aws-profile"
+                          type="text"
+                          value={currentProviderConfig?.aws_profile_name || ''}
+                          onChange={(e) => handleApiKeyChange('aws_profile_name', e.target.value)}
+                          placeholder="default"
+                          className="h-8 text-sm"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Profile from ~/.aws/credentials. Leave empty to use default credentials chain.
+                        </p>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="aws-region" className="text-sm">AWS Region (Optional)</Label>
+                        <Input
+                          id="aws-region"
+                          value={currentProviderConfig?.aws_region || ''}
+                          onChange={(e) => handleApiKeyChange('aws_region', e.target.value)}
+                          placeholder="eu-central-1"
+                          className="h-8 text-sm"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Default region for Bedrock calls. Models use their own regions if not specified.
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleTestConnection}
+                        disabled={isTestingConnection && testProvider === enabledProvider}
+                        className="h-8 px-3 w-full"
+                      >
+                        {isTestingConnection && testProvider === enabledProvider ? (
+                          <Loader2 className="h-3 w-3 animate-spin mr-2" />
+                        ) : null}
+                        Load Available Models
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      AWS credentials are read from environment variables, ~/.aws/credentials, or IAM roles.{' '}
+                      <a 
+                        href="https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        AWS Bedrock Documentation
                       </a>
                     </p>
                   </div>
@@ -843,6 +904,7 @@ export const AISettingsTab: React.FC = () => {
                     <SelectContent>
                       <SelectItem value="openrouter">OpenRouter</SelectItem>
                       <SelectItem value="openai">OpenAI</SelectItem>
+                      <SelectItem value="bedrock">AWS Bedrock</SelectItem>
                       <SelectItem value="custom">Custom</SelectItem>
                     </SelectContent>
                   </Select>
@@ -949,7 +1011,6 @@ export const AISettingsTab: React.FC = () => {
                     <SelectTrigger className="h-8">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
                       <SelectItem value="openrouter">OpenRouter</SelectItem>
                       <SelectItem value="openai">OpenAI</SelectItem>
                       <SelectItem value="custom">Custom</SelectItem>
@@ -1061,6 +1122,7 @@ export const AISettingsTab: React.FC = () => {
                     <SelectContent>
                       <SelectItem value="openrouter">OpenRouter</SelectItem>
                       <SelectItem value="openai">OpenAI</SelectItem>
+                      <SelectItem value="bedrock">AWS Bedrock</SelectItem>
                       <SelectItem value="custom">Custom</SelectItem>
                     </SelectContent>
                   </Select>
@@ -1170,6 +1232,7 @@ export const AISettingsTab: React.FC = () => {
                     <SelectContent>
                       <SelectItem value="openrouter">OpenRouter</SelectItem>
                       <SelectItem value="openai">OpenAI</SelectItem>
+                      <SelectItem value="bedrock">AWS Bedrock</SelectItem>
                       <SelectItem value="custom">Custom</SelectItem>
                     </SelectContent>
                   </Select>

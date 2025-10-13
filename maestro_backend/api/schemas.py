@@ -66,7 +66,9 @@ class AdvancedModelConfig(BaseModel):
     api_key: Optional[str] = None
     base_url: Optional[str] = None
     model_name: Optional[str] = None
-    thinking_level: Optional[str] = None  # For GPT-5 models: "minimal", "low", "medium", "high"
+    thinking_level: Optional[str] = None  # For GPT-5 and Claude models with reasoning: "minimal", "low", "medium", "high"
+    aws_profile_name: Optional[str] = None  # For AWS Bedrock: profile name from ~/.aws/credentials
+    aws_region: Optional[str] = None  # For AWS Bedrock: region override (defaults to model's region)
 
 class AISettings(BaseModel):
     advanced_mode: Optional[bool] = False

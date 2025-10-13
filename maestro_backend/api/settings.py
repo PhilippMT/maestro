@@ -299,6 +299,9 @@ async def get_available_models(
                     provider_config = {"api_key": None, "base_url": "https://openrouter.ai/api/v1/"}
                 elif provider == "openai":
                     provider_config = {"api_key": None, "base_url": "https://api.openai.com/v1/"}
+                elif provider == "bedrock":
+                    # Bedrock uses AWS credentials, not API key
+                    provider_config = {"aws_region": None, "aws_profile_name": None}
                 else:
                     provider_config = {"api_key": None, "base_url": ""}
         else:
@@ -339,6 +342,37 @@ async def get_available_models(
                     if not provider_config.get("base_url"):
                         provider_config["base_url"] = model_config.get("base_url", "")
                     break
+        
+        # Handle Bedrock provider separately - return all available models from config
+        if target_provider == "bedrock":
+            try:
+                from ai_researcher.bedrock_config import get_all_bedrock_models
+                bedrock_models = get_all_bedrock_models()
+                
+                # Format models for frontend
+                model_list = []
+                for model_config in bedrock_models:
+                    model_list.append({
+                        "id": model_config.model_id,
+                        "name": f"{model_config.provider} - {model_config.name}",
+                        "provider": model_config.provider,
+                        "region": model_config.region,
+                        "input_modalities": model_config.input_modalities,
+                        "output_modalities": model_config.output_modalities,
+                        "supports_streaming": model_config.supports_streaming,
+                        "supports_tool_use": model_config.supports_tool_use,
+                        "supports_caching": model_config.supports_caching,
+                        "supports_reasoning": model_config.supports_reasoning,
+                        "reasoning_levels": model_config.reasoning_levels
+                    })
+                
+                return {
+                    "provider": "bedrock",
+                    "models": [m["id"] for m in model_list],
+                    "model_details": model_list
+                }
+            except ImportError:
+                raise HTTPException(status_code=500, detail="Bedrock integration not available. Install boto3 to enable.")
         
         # For OpenRouter and OpenAI, API key is required (but not for custom)
         if target_provider in ["openrouter", "openai"] and not provider_config.get("api_key"):
