@@ -197,6 +197,18 @@ def get_jina_api_key(mission_id: Optional[str] = None) -> Optional[str]:
     # Fallback to environment variable
     return os.getenv("JINA_API_KEY")
 
+def get_github_api_token(mission_id: Optional[str] = None) -> Optional[str]:
+    """Get the GitHub API token (Personal Access Token) from user settings or environment."""
+    # Check user settings first
+    user_settings = get_user_settings()
+    if user_settings:
+        github_settings = user_settings.get("github", {})
+        if github_settings and github_settings.get("api_token"):
+            return github_settings["api_token"]
+    
+    # Fallback to environment variable
+    return os.getenv("GITHUB_API_TOKEN")
+
 def get_searxng_base_url(mission_id: Optional[str] = None) -> Optional[str]:
     """Get the SearXNG base URL from user settings or environment."""
     # Check user settings first
