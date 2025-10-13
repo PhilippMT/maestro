@@ -219,21 +219,103 @@ export AWS_WEB_IDENTITY_TOKEN_FILE=/var/run/secrets/eks.amazonaws.com/serviceacc
 - Region: eu-central-1
 - Tool Calling: ✓
 
+### Qwen Models (Alibaba)
+
+**Qwen3 235B Instruct** (`qwen.qwen3-235b-a22b-instruct-2507-v1:0`)
+- Region: eu-central-1
+- **Extended Reasoning**: ✓ (low/medium/high)
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- Flagship model with sophisticated reasoning, multilingual support
+
+**Qwen3 Coder 480B Instruct** (`qwen.qwen3-coder-480b-a35b-instruct-v1:0`)
+- Region: eu-central-1
+- **Extended Reasoning**: ✓ (low/medium/high)
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- Optimized for code generation, 90+ programming languages
+
+**Qwen3 32B Instruct** (`qwen.qwen3-32b-instruct-v1:0`)
+- Region: eu-central-1
+- **Extended Reasoning**: ✓ (low/medium/high)
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- Balanced performance for general tasks
+
+**Qwen3 Coder 30B Instruct** (`qwen.qwen3-coder-30b-a3b-instruct-v1:0`)
+- Region: eu-central-1
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- Code generation and debugging
+
+**Qwen2.5 72B Instruct** (`qwen.qwen2-5-72b-instruct-v1:0`)
+- Region: eu-central-1
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- General-purpose language tasks
+
+**Qwen2.5 Coder 32B Instruct** (`qwen.qwen2-5-coder-32b-instruct-v1:0`)
+- Region: eu-central-1
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- Code completion and debugging
+
+**Qwen2 72B Instruct** (`qwen.qwen2-72b-instruct-v1:0`)
+- Region: eu-central-1
+- **Tool Calling**: ✓
+- Max tokens: 32,768
+- General-purpose language model
+
+### DeepSeek Models
+
+**DeepSeek R1** (`deepseek.deepseek-r1-v1:0`)
+- Region: eu-central-1
+- **Chain-of-Thought Reasoning**: ✓ (low/medium/high)
+- **Tool Calling**: ✓
+- Max tokens: 163,840
+- Sophisticated reasoning, mathematical problem-solving
+- Transparent reasoning process
+
+**DeepSeek V3.1** (`deepseek.deepseek-v3-1-v1:0`)
+- Region: eu-central-1
+- **Chain-of-Thought Reasoning**: ✓ (low/medium/high)
+- **Tool Calling**: ✓
+- Max tokens: 128,000
+- Hybrid thinking modes for detailed analysis or quick responses
+- 671B parameters with mixture-of-experts architecture
+- Software development, data analysis, autonomous agents
+
 ## Advanced Features
 
-### Extended Thinking (Claude 3.5 Sonnet v2)
+### Extended Thinking and Chain-of-Thought Reasoning
 
-Claude 3.5 Sonnet v2 supports extended thinking/reasoning:
+Several models support extended thinking/reasoning with configurable token budgets:
 
+**Claude 3.5 Sonnet v2**:
 ```yaml
 thinking_level: medium  # low, medium, or high
 ```
-
 - **Low**: 1,000 thinking tokens
 - **Medium**: 5,000 thinking tokens
 - **High**: 10,000 thinking tokens
 
-The model uses these tokens to "think through" complex problems before responding.
+**Qwen3 Models** (235B, Coder 480B, 32B):
+```yaml
+thinking_level: high  # low, medium, or high
+```
+- **Low**: 5,000 thinking tokens
+- **Medium**: 16,000 thinking tokens
+- **High**: 32,000 thinking tokens
+
+**DeepSeek Models** (R1, V3.1):
+```yaml
+thinking_level: high  # low, medium, or high
+```
+- **Low**: 10,000 thinking tokens
+- **Medium**: 32,000 thinking tokens
+- **High**: 64,000 thinking tokens
+
+These models use thinking tokens to reason through complex problems step-by-step before generating the final response, providing transparency in their decision-making process.
 
 ### Prompt Caching
 
@@ -268,23 +350,34 @@ Models are configured with their primary region but can failover automatically.
 - Amazon Nova Micro
 - Claude 3.5 Haiku
 - Llama 3.2 3B
+- Qwen3 Coder 30B (for code tasks)
 
 **Mid Tier**: Balanced performance
 - Amazon Nova Lite
 - Claude 3.5 Haiku
 - Llama 3.2 11B
 - Mistral Small
+- Qwen3 32B
+- Qwen2.5 Coder 32B (for code)
 
 **Intelligent Tier**: Complex reasoning
-- Claude 3.5 Sonnet v2 (with extended thinking)
-- Claude 3.5 Sonnet
-- Claude 3 Opus
-- Llama 3.3 70B
-- Mistral Large 2
+- **With Extended Thinking**:
+  - Claude 3.5 Sonnet v2
+  - Qwen3 235B (multilingual, math, code)
+  - Qwen3 Coder 480B (code generation)
+  - DeepSeek R1 (mathematical reasoning)
+  - DeepSeek V3.1 (software development, data analysis)
+- **Without Extended Thinking**:
+  - Claude 3.5 Sonnet
+  - Claude 3 Opus
+  - Llama 3.3 70B
+  - Mistral Large 2
+  - Qwen2.5 72B
 
 **Verifier Tier**: Quality checks
 - Claude 3.5 Haiku (fast and accurate)
 - Claude 3.5 Sonnet
+- Qwen3 32B (multilingual verification)
 
 ### Cost Optimization
 

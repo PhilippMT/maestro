@@ -8,7 +8,7 @@ This document summarizes the comprehensive AWS Bedrock integration for MAESTRO, 
 
 ### 1. Core Bedrock Configuration (`maestro_backend/ai_researcher/bedrock_config.py`)
 
-**45 Foundation Models** with complete metadata:
+**54 Foundation Models** with complete metadata:
 
 - **Amazon (9 models)**
   - Nova Micro, Lite, Pro, Reel
@@ -43,6 +43,19 @@ This document summarizes the comprehensive AWS Bedrock integration for MAESTRO, 
   - Jamba 1.5 Large, Mini
   - Jamba Instruct
   - Jurassic-2 Ultra, Mid
+
+- **Qwen/Alibaba (7 models)**
+  - Qwen3 235B Instruct (with extended reasoning)
+  - Qwen3 Coder 480B (with extended reasoning)
+  - Qwen3 32B Instruct (with extended reasoning)
+  - Qwen3 Coder 30B
+  - Qwen2.5 72B Instruct
+  - Qwen2.5 Coder 32B
+  - Qwen2 72B Instruct
+
+- **DeepSeek (2 models)**
+  - DeepSeek R1 (chain-of-thought reasoning, 163K tokens)
+  - DeepSeek V3.1 (chain-of-thought reasoning, 128K tokens)
 
 **Per-Model Configuration:**
 - Input/output modalities

@@ -629,6 +629,137 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         max_tokens=8191,
         default_temperature=0.7
     ),
+    
+    # Qwen Models from Alibaba
+    BedrockModelConfig(
+        model_id="qwen.qwen3-235b-a22b-instruct-2507-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen3 235B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        supports_reasoning=True,
+        reasoning_levels=["low", "medium", "high"],
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="qwen.qwen3-32b-instruct-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen3 32B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        supports_reasoning=True,
+        reasoning_levels=["low", "medium", "high"],
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="qwen.qwen2-72b-instruct-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen2 72B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="qwen.qwen2-5-coder-32b-instruct-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen2.5 Coder 32B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="qwen.qwen2-5-72b-instruct-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen2.5 72B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="qwen.qwen3-coder-480b-a35b-instruct-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen3 Coder 480B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        supports_reasoning=True,
+        reasoning_levels=["low", "medium", "high"],
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="qwen.qwen3-coder-30b-a3b-instruct-v1:0",
+        provider="Qwen (Alibaba)",
+        name="Qwen3 Coder 30B Instruct",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        max_tokens=32768,
+        default_temperature=0.7
+    ),
+    
+    # DeepSeek Models
+    BedrockModelConfig(
+        model_id="deepseek.deepseek-r1-v1:0",
+        provider="DeepSeek",
+        name="DeepSeek R1",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        supports_reasoning=True,
+        reasoning_levels=["low", "medium", "high"],
+        max_tokens=163840,
+        default_temperature=0.7
+    ),
+    BedrockModelConfig(
+        model_id="deepseek.deepseek-v3-1-v1:0",
+        provider="DeepSeek",
+        name="DeepSeek V3.1",
+        region="eu-central-1",
+        input_modalities=["TEXT"],
+        output_modalities=["TEXT"],
+        supports_streaming=True,
+        supports_tool_use=True,
+        supports_caching=False,
+        supports_reasoning=True,
+        reasoning_levels=["low", "medium", "high"],
+        max_tokens=128000,
+        default_temperature=0.7
+    ),
 ]
 
 

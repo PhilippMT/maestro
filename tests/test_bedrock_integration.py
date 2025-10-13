@@ -27,7 +27,7 @@ class TestBedrockConfiguration:
     def test_models_defined(self):
         """Test that Bedrock models are properly defined."""
         assert len(BEDROCK_MODELS) > 0, "No Bedrock models defined"
-        assert len(BEDROCK_MODELS) >= 45, f"Expected at least 45 models, found {len(BEDROCK_MODELS)}"
+        assert len(BEDROCK_MODELS) >= 54, f"Expected at least 54 models, found {len(BEDROCK_MODELS)}"
     
     def test_eu_regions(self):
         """Test that EU regions are defined."""
@@ -103,6 +103,45 @@ class TestBedrockConfiguration:
         models = get_all_bedrock_models()
         ai21_models = [m for m in models if m.provider == "AI21 Labs"]
         assert len(ai21_models) >= 5, f"Expected at least 5 AI21 models, found {len(ai21_models)}"
+    
+    def test_qwen_models(self):
+        """Test Qwen (Alibaba) models are available."""
+        models = get_all_bedrock_models()
+        qwen_models = [m for m in models if "Qwen" in m.provider]
+        assert len(qwen_models) >= 7, f"Expected at least 7 Qwen models, found {len(qwen_models)}"
+        
+        # Check for specific models
+        model_ids = [m.model_id for m in qwen_models]
+        assert "qwen.qwen3-235b-a22b-instruct-2507-v1:0" in model_ids
+        assert "qwen.qwen3-coder-480b-a35b-instruct-v1:0" in model_ids
+        
+        # Check reasoning support on flagship models
+        qwen3_235b = get_bedrock_model_config("qwen.qwen3-235b-a22b-instruct-2507-v1:0")
+        assert qwen3_235b is not None
+        assert qwen3_235b.supports_reasoning is True
+        assert qwen3_235b.reasoning_levels == ["low", "medium", "high"]
+    
+    def test_deepseek_models(self):
+        """Test DeepSeek models are available."""
+        models = get_all_bedrock_models()
+        deepseek_models = [m for m in models if m.provider == "DeepSeek"]
+        assert len(deepseek_models) >= 2, f"Expected at least 2 DeepSeek models, found {len(deepseek_models)}"
+        
+        # Check for specific models
+        model_ids = [m.model_id for m in deepseek_models]
+        assert "deepseek.deepseek-r1-v1:0" in model_ids
+        assert "deepseek.deepseek-v3-1-v1:0" in model_ids
+        
+        # Check chain-of-thought reasoning support
+        deepseek_r1 = get_bedrock_model_config("deepseek.deepseek-r1-v1:0")
+        assert deepseek_r1 is not None
+        assert deepseek_r1.supports_reasoning is True
+        assert deepseek_r1.max_tokens == 163840  # Large context
+        
+        deepseek_v3 = get_bedrock_model_config("deepseek.deepseek-v3-1-v1:0")
+        assert deepseek_v3 is not None
+        assert deepseek_v3.supports_reasoning is True
+        assert deepseek_v3.max_tokens == 128000  # Large context
 
 
 class TestBedrockModelFeatures:
@@ -135,6 +174,15 @@ class TestBedrockModelFeatures:
         
         # Nova Micro does not
         assert supports_reasoning("amazon.nova-micro-v1:0") is False
+        
+        # Qwen3 235B supports reasoning
+        assert supports_reasoning("qwen.qwen3-235b-a22b-instruct-2507-v1:0") is True
+        
+        # DeepSeek R1 supports reasoning
+        assert supports_reasoning("deepseek.deepseek-r1-v1:0") is True
+        
+        # DeepSeek V3.1 supports reasoning
+        assert supports_reasoning("deepseek.deepseek-v3-1-v1:0") is True
     
     def test_supports_caching(self):
         """Test caching support detection."""

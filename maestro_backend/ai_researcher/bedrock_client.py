@@ -265,16 +265,35 @@ class BedrockClient:
         """Build additional model-specific request fields."""
         additional_fields = {}
         
-        # Add extended thinking for Claude 3.5 Sonnet v2
+        # Add extended thinking/reasoning for models that support it
         if supports_reasoning(model_id) and thinking_level:
-            # Map thinking levels to token budgets
-            thinking_budget_map = {
-                'low': 1000,
-                'medium': 5000,
-                'high': 10000
-            }
+            # Get model config to determine appropriate token budgets
+            model_config = get_bedrock_model_config(model_id)
             
-            budget = thinking_budget_map.get(thinking_level, 5000)
+            # Map thinking levels to token budgets based on model type
+            if model_config and 'deepseek' in model_id.lower():
+                # DeepSeek models have very large context windows
+                thinking_budget_map = {
+                    'low': 10000,
+                    'medium': 32000,
+                    'high': 64000
+                }
+            elif model_config and 'qwen' in model_id.lower():
+                # Qwen models have large context windows
+                thinking_budget_map = {
+                    'low': 5000,
+                    'medium': 16000,
+                    'high': 32000
+                }
+            else:
+                # Claude and other models - default budgets
+                thinking_budget_map = {
+                    'low': 1000,
+                    'medium': 5000,
+                    'high': 10000
+                }
+            
+            budget = thinking_budget_map.get(thinking_level, thinking_budget_map['medium'])
             additional_fields['thinking'] = {
                 'type': 'enabled',
                 'budget': budget
