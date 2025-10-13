@@ -41,6 +41,7 @@ from ai_researcher.agentic_layer.tools.web_search_tool import WebSearchTool
 from ai_researcher.agentic_layer.tools.python_tool import PythonTool
 from ai_researcher.agentic_layer.tools.file_reader_tool import FileReaderTool
 from ai_researcher.agentic_layer.tools.web_page_fetcher_tool import WebPageFetcherTool
+from ai_researcher.agentic_layer.tools.github_tool import GitHubTool
 
 from pydantic import BaseModel, Field
 
@@ -267,6 +268,31 @@ class AgentController:
                 implementation=web_fetcher_instance.execute
             )
             self.tool_registry.register_tool(web_fetcher_def)
+
+            # GitHub Tool
+            from ai_researcher.dynamic_config import get_github_api_token
+            github_api_token = get_github_api_token()
+            github_tool_instance = GitHubTool(api_token=github_api_token)
+            # Register with a simple execute interface - the tool has multiple operations
+            # For now we'll register it with a generic execute method
+            from pydantic import BaseModel, Field
+            from typing import Optional
+            
+            class GitHubToolInput(BaseModel):
+                operation: str = Field(..., description="GitHub operation: 'search_repos', 'search_code', 'get_file', 'search_issues', 'search_prs', 'get_repo_info'")
+                query: Optional[str] = Field(None, description="Search query (for search operations)")
+                repo: Optional[str] = Field(None, description="Repository in format 'owner/repo' (for file/repo operations)")
+                path: Optional[str] = Field(None, description="File path in repository (for get_file)")
+                ref: Optional[str] = Field(None, description="Git reference - branch, tag, or commit SHA (for get_file)")
+                max_results: Optional[int] = Field(10, description="Maximum number of results (for search operations)")
+            
+            github_tool_def = ToolDefinition(
+                name=github_tool_instance.name,
+                description=github_tool_instance.description,
+                parameters_schema=GitHubToolInput,
+                implementation=github_tool_instance.execute
+            )
+            self.tool_registry.register_tool(github_tool_def)
 
             logger.info("Core tools registered successfully.")
         except Exception as e:
