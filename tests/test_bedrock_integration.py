@@ -27,7 +27,7 @@ class TestBedrockConfiguration:
     def test_models_defined(self):
         """Test that Bedrock models are properly defined."""
         assert len(BEDROCK_MODELS) > 0, "No Bedrock models defined"
-        assert len(BEDROCK_MODELS) >= 54, f"Expected at least 54 models, found {len(BEDROCK_MODELS)}"
+        assert len(BEDROCK_MODELS) >= 51, f"Expected at least 51 models, found {len(BEDROCK_MODELS)}"
     
     def test_eu_regions(self):
         """Test that EU regions are defined."""
@@ -70,11 +70,12 @@ class TestBedrockConfiguration:
         claude_models = [m for m in models if m.provider == "Anthropic"]
         assert len(claude_models) >= 8, f"Expected at least 8 Claude models, found {len(claude_models)}"
         
-        # Check for Claude 3.5 Sonnet v2 with reasoning
-        claude_sonnet_v2 = get_bedrock_model_config("anthropic.claude-3-5-sonnet-20241022-v2:0")
+        # Check for Claude 3.5 Sonnet v2 with reasoning (CRIS model)
+        claude_sonnet_v2 = get_bedrock_model_config("eu.anthropic.claude-3-5-sonnet-20241022-v2:0")
         assert claude_sonnet_v2 is not None
         assert claude_sonnet_v2.supports_reasoning is True
         assert claude_sonnet_v2.reasoning_levels == ["low", "medium", "high"]
+        assert claude_sonnet_v2.max_tokens == 200000  # 200K context window
     
     def test_meta_llama_models(self):
         """Test Meta Llama models are available."""
@@ -108,18 +109,19 @@ class TestBedrockConfiguration:
         """Test Qwen (Alibaba) models are available."""
         models = get_all_bedrock_models()
         qwen_models = [m for m in models if "Qwen" in m.provider]
-        assert len(qwen_models) >= 7, f"Expected at least 7 Qwen models, found {len(qwen_models)}"
+        assert len(qwen_models) >= 4, f"Expected at least 4 Qwen models, found {len(qwen_models)}"
         
         # Check for specific models
         model_ids = [m.model_id for m in qwen_models]
-        assert "qwen.qwen3-235b-a22b-instruct-2507-v1:0" in model_ids
-        assert "qwen.qwen3-coder-480b-a35b-instruct-v1:0" in model_ids
+        assert "qwen.qwen3-235b-a22b-2507-v1:0" in model_ids
+        assert "qwen.qwen3-coder-480b-a35b-v1:0" in model_ids
         
         # Check reasoning support on flagship models
-        qwen3_235b = get_bedrock_model_config("qwen.qwen3-235b-a22b-instruct-2507-v1:0")
+        qwen3_235b = get_bedrock_model_config("qwen.qwen3-235b-a22b-2507-v1:0")
         assert qwen3_235b is not None
         assert qwen3_235b.supports_reasoning is True
         assert qwen3_235b.reasoning_levels == ["low", "medium", "high"]
+        assert qwen3_235b.max_tokens == 262144  # 256K context window
     
     def test_deepseek_models(self):
         """Test DeepSeek models are available."""
@@ -149,15 +151,15 @@ class TestBedrockModelFeatures:
     
     def test_get_model_config(self):
         """Test retrieving specific model configuration."""
-        config = get_bedrock_model_config("anthropic.claude-3-5-sonnet-20241022-v2:0")
+        config = get_bedrock_model_config("eu.anthropic.claude-3-5-sonnet-20241022-v2:0")
         assert config is not None
-        assert config.model_id == "anthropic.claude-3-5-sonnet-20241022-v2:0"
+        assert config.model_id == "eu.anthropic.claude-3-5-sonnet-20241022-v2:0"
         assert config.provider == "Anthropic"
         assert config.region == "eu-central-1"
     
     def test_get_model_region(self):
         """Test getting model region."""
-        region = get_bedrock_model_region("anthropic.claude-3-5-sonnet-20241022-v2:0")
+        region = get_bedrock_model_region("eu.anthropic.claude-3-5-sonnet-20241022-v2:0")
         assert region == "eu-central-1"
         
         # Test unknown model
@@ -166,17 +168,17 @@ class TestBedrockModelFeatures:
     
     def test_supports_reasoning(self):
         """Test reasoning support detection."""
-        # Claude 3.5 Sonnet v2 supports reasoning
-        assert supports_reasoning("anthropic.claude-3-5-sonnet-20241022-v2:0") is True
+        # Claude 3.5 Sonnet v2 CRIS supports reasoning
+        assert supports_reasoning("eu.anthropic.claude-3-5-sonnet-20241022-v2:0") is True
         
-        # Regular Claude 3.5 Sonnet does not
-        assert supports_reasoning("anthropic.claude-3-5-sonnet-20240620-v1:0") is False
+        # Regular Claude 3.5 Sonnet CRIS does not
+        assert supports_reasoning("eu.anthropic.claude-3-5-sonnet-20240620-v1:0") is False
         
         # Nova Micro does not
         assert supports_reasoning("amazon.nova-micro-v1:0") is False
         
         # Qwen3 235B supports reasoning
-        assert supports_reasoning("qwen.qwen3-235b-a22b-instruct-2507-v1:0") is True
+        assert supports_reasoning("qwen.qwen3-235b-a22b-2507-v1:0") is True
         
         # DeepSeek R1 supports reasoning
         assert supports_reasoning("deepseek.deepseek-r1-v1:0") is True
@@ -186,20 +188,20 @@ class TestBedrockModelFeatures:
     
     def test_supports_caching(self):
         """Test caching support detection."""
-        # Claude 3.5 models support caching
-        assert supports_caching("anthropic.claude-3-5-sonnet-20241022-v2:0") is True
-        assert supports_caching("anthropic.claude-3-5-haiku-20241022-v1:0") is True
+        # Claude 3.5 models CRIS support caching
+        assert supports_caching("eu.anthropic.claude-3-5-sonnet-20241022-v2:0") is True
+        assert supports_caching("eu.anthropic.claude-3-5-haiku-20241022-v1:0") is True
         
-        # Claude 3 models support caching
-        assert supports_caching("anthropic.claude-3-opus-20240229-v1:0") is True
+        # Claude 3 models CRIS support caching
+        assert supports_caching("eu.anthropic.claude-3-opus-20240229-v1:0") is True
         
         # Amazon Nova does not support caching
         assert supports_caching("amazon.nova-micro-v1:0") is False
     
     def test_supports_tool_use(self):
         """Test tool use support detection."""
-        # Claude 3.5 supports tools
-        assert supports_tool_use("anthropic.claude-3-5-sonnet-20241022-v2:0") is True
+        # Claude 3.5 CRIS supports tools
+        assert supports_tool_use("eu.anthropic.claude-3-5-sonnet-20241022-v2:0") is True
         
         # Nova Micro supports tools
         assert supports_tool_use("amazon.nova-micro-v1:0") is True
@@ -212,17 +214,17 @@ class TestBedrockModelFeatures:
     
     def test_requires_beta_headers(self):
         """Test beta headers requirement detection."""
-        # Claude 3.5 Sonnet v2 requires beta headers for interleaved thinking
-        assert requires_beta_headers("anthropic.claude-3-5-sonnet-20241022-v2:0") is True
+        # Claude 3.5 Sonnet v2 CRIS requires beta headers for interleaved thinking
+        assert requires_beta_headers("eu.anthropic.claude-3-5-sonnet-20241022-v2:0") is True
         
         # Other models do not
-        assert requires_beta_headers("anthropic.claude-3-5-haiku-20241022-v1:0") is False
+        assert requires_beta_headers("eu.anthropic.claude-3-5-haiku-20241022-v1:0") is False
         assert requires_beta_headers("amazon.nova-micro-v1:0") is False
     
     def test_get_reasoning_levels(self):
         """Test getting reasoning levels."""
-        # Claude 3.5 Sonnet v2 has reasoning levels
-        levels = get_reasoning_levels("anthropic.claude-3-5-sonnet-20241022-v2:0")
+        # Claude 3.5 Sonnet v2 CRIS has reasoning levels
+        levels = get_reasoning_levels("eu.anthropic.claude-3-5-sonnet-20241022-v2:0")
         assert levels == ["low", "medium", "high"]
         
         # Other models return None

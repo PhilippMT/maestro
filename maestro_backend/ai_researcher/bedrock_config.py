@@ -148,10 +148,11 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
     ),
     
     # Anthropic Claude 3.5 Models with Extended Thinking
+    # Using CRIS (Cross-Region Inference) with eu. prefix for better availability
     BedrockModelConfig(
-        model_id="anthropic.claude-3-5-sonnet-20241022-v2:0",
+        model_id="eu.anthropic.claude-3-5-sonnet-20241022-v2:0",
         provider="Anthropic",
-        name="Claude 3.5 Sonnet v2",
+        name="Claude 3.5 Sonnet v2 (CRIS)",
         region="eu-central-1",
         input_modalities=["TEXT", "IMAGE"],
         output_modalities=["TEXT"],
@@ -161,78 +162,78 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_reasoning=True,
         reasoning_levels=["low", "medium", "high"],
         requires_beta_headers=True,
-        max_tokens=8192,
+        max_tokens=200000,  # 200K context window
         default_temperature=1.0
     ),
     BedrockModelConfig(
-        model_id="anthropic.claude-3-5-sonnet-20240620-v1:0",
+        model_id="eu.anthropic.claude-3-5-sonnet-20240620-v1:0",
         provider="Anthropic",
-        name="Claude 3.5 Sonnet",
+        name="Claude 3.5 Sonnet (CRIS)",
         region="eu-central-1",
         input_modalities=["TEXT", "IMAGE"],
         output_modalities=["TEXT"],
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=True,
-        max_tokens=8192,
+        max_tokens=200000,  # 200K context window
         default_temperature=1.0
     ),
     BedrockModelConfig(
-        model_id="anthropic.claude-3-5-haiku-20241022-v1:0",
+        model_id="eu.anthropic.claude-3-5-haiku-20241022-v1:0",
         provider="Anthropic",
-        name="Claude 3.5 Haiku",
+        name="Claude 3.5 Haiku (CRIS)",
         region="eu-central-1",
         input_modalities=["TEXT", "IMAGE"],
         output_modalities=["TEXT"],
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=True,
-        max_tokens=8192,
+        max_tokens=200000,  # 200K context window
         default_temperature=1.0
     ),
     
     # Anthropic Claude 3 Models
     BedrockModelConfig(
-        model_id="anthropic.claude-3-opus-20240229-v1:0",
+        model_id="eu.anthropic.claude-3-opus-20240229-v1:0",
         provider="Anthropic",
-        name="Claude 3 Opus",
+        name="Claude 3 Opus (CRIS)",
         region="eu-central-1",
         input_modalities=["TEXT", "IMAGE"],
         output_modalities=["TEXT"],
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=True,
-        max_tokens=4096,
+        max_tokens=200000,  # 200K context window
         default_temperature=1.0
     ),
     BedrockModelConfig(
-        model_id="anthropic.claude-3-sonnet-20240229-v1:0",
+        model_id="eu.anthropic.claude-3-sonnet-20240229-v1:0",
         provider="Anthropic",
-        name="Claude 3 Sonnet",
+        name="Claude 3 Sonnet (CRIS)",
         region="eu-central-1",
         input_modalities=["TEXT", "IMAGE"],
         output_modalities=["TEXT"],
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=True,
-        max_tokens=4096,
+        max_tokens=200000,  # 200K context window
         default_temperature=1.0
     ),
     BedrockModelConfig(
-        model_id="anthropic.claude-3-haiku-20240307-v1:0",
+        model_id="eu.anthropic.claude-3-haiku-20240307-v1:0",
         provider="Anthropic",
-        name="Claude 3 Haiku",
+        name="Claude 3 Haiku (CRIS)",
         region="eu-central-1",
         input_modalities=["TEXT", "IMAGE"],
         output_modalities=["TEXT"],
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=True,
-        max_tokens=4096,
+        max_tokens=200000,  # 200K context window
         default_temperature=1.0
     ),
     
-    # Anthropic Claude 2 Models
+    # Anthropic Claude 2 Models (Legacy - no CRIS support)
     BedrockModelConfig(
         model_id="anthropic.claude-v2:1",
         provider="Anthropic",
@@ -243,7 +244,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=False,
         supports_caching=False,
-        max_tokens=4096,
+        max_tokens=100000,  # 100K context window
         default_temperature=1.0
     ),
     BedrockModelConfig(
@@ -256,7 +257,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=False,
         supports_caching=False,
-        max_tokens=4096,
+        max_tokens=100000,  # 100K context window
         default_temperature=1.0
     ),
     BedrockModelConfig(
@@ -269,11 +270,12 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=False,
         supports_caching=False,
-        max_tokens=4096,
+        max_tokens=100000,  # 100K context window
         default_temperature=1.0
     ),
     
     # Meta Llama Models
+    # Llama 3.x models support up to 128K context window
     BedrockModelConfig(
         model_id="meta.llama3-3-70b-instruct-v1:0",
         provider="Meta",
@@ -284,7 +286,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -297,7 +299,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -310,7 +312,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -323,7 +325,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -336,7 +338,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -349,7 +351,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -362,7 +364,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -373,9 +375,9 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
         supports_streaming=True,
-        supports_tool_use=False,
+        supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=8192,  # 8K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -386,9 +388,9 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
         supports_streaming=True,
-        supports_tool_use=False,
+        supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8192,
+        max_tokens=8192,  # 8K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -401,7 +403,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=False,
         supports_caching=False,
-        max_tokens=4096,
+        max_tokens=4096,  # 4K context window
         default_temperature=0.6
     ),
     BedrockModelConfig(
@@ -414,11 +416,12 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=False,
         supports_caching=False,
-        max_tokens=4096,
+        max_tokens=4096,  # 4K context window
         default_temperature=0.6
     ),
     
     # Mistral AI Models
+    # Mistral Large models support 128K context window
     BedrockModelConfig(
         model_id="mistral.mistral-large-2407-v1:0",
         provider="Mistral AI",
@@ -429,7 +432,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8191,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.7
     ),
     BedrockModelConfig(
@@ -442,7 +445,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8191,
+        max_tokens=128000,  # 128K context window
         default_temperature=0.7
     ),
     BedrockModelConfig(
@@ -455,7 +458,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8191,
+        max_tokens=32000,  # 32K context window
         default_temperature=0.7
     ),
     BedrockModelConfig(
@@ -466,9 +469,9 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
         supports_streaming=True,
-        supports_tool_use=False,
+        supports_tool_use=True,
         supports_caching=False,
-        max_tokens=4096,
+        max_tokens=32000,  # 32K context window
         default_temperature=0.7
     ),
     BedrockModelConfig(
@@ -479,9 +482,9 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
         supports_streaming=True,
-        supports_tool_use=False,
+        supports_tool_use=True,
         supports_caching=False,
-        max_tokens=8191,
+        max_tokens=32000,  # 32K context window
         default_temperature=0.7
     ),
     
@@ -631,8 +634,9 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
     ),
     
     # Qwen Models from Alibaba
+    # Note: Qwen3 models support up to 256K tokens, verified via AWS Bedrock documentation
     BedrockModelConfig(
-        model_id="qwen.qwen3-235b-a22b-instruct-2507-v1:0",
+        model_id="qwen.qwen3-235b-a22b-2507-v1:0",
         provider="Qwen (Alibaba)",
         name="Qwen3 235B Instruct",
         region="eu-central-1",
@@ -643,13 +647,13 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_caching=False,
         supports_reasoning=True,
         reasoning_levels=["low", "medium", "high"],
-        max_tokens=32768,
+        max_tokens=262144,  # 256K context window (262K with extrapolation)
         default_temperature=0.7
     ),
     BedrockModelConfig(
-        model_id="qwen.qwen3-32b-instruct-v1:0",
+        model_id="qwen.qwen3-32b-v1:0",
         provider="Qwen (Alibaba)",
-        name="Qwen3 32B Instruct",
+        name="Qwen3 32B Dense",
         region="eu-central-1",
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
@@ -658,52 +662,13 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_caching=False,
         supports_reasoning=True,
         reasoning_levels=["low", "medium", "high"],
-        max_tokens=32768,
+        max_tokens=262144,  # 256K context window
         default_temperature=0.7
     ),
     BedrockModelConfig(
-        model_id="qwen.qwen2-72b-instruct-v1:0",
+        model_id="qwen.qwen3-coder-480b-a35b-v1:0",
         provider="Qwen (Alibaba)",
-        name="Qwen2 72B Instruct",
-        region="eu-central-1",
-        input_modalities=["TEXT"],
-        output_modalities=["TEXT"],
-        supports_streaming=True,
-        supports_tool_use=True,
-        supports_caching=False,
-        max_tokens=32768,
-        default_temperature=0.7
-    ),
-    BedrockModelConfig(
-        model_id="qwen.qwen2-5-coder-32b-instruct-v1:0",
-        provider="Qwen (Alibaba)",
-        name="Qwen2.5 Coder 32B Instruct",
-        region="eu-central-1",
-        input_modalities=["TEXT"],
-        output_modalities=["TEXT"],
-        supports_streaming=True,
-        supports_tool_use=True,
-        supports_caching=False,
-        max_tokens=32768,
-        default_temperature=0.7
-    ),
-    BedrockModelConfig(
-        model_id="qwen.qwen2-5-72b-instruct-v1:0",
-        provider="Qwen (Alibaba)",
-        name="Qwen2.5 72B Instruct",
-        region="eu-central-1",
-        input_modalities=["TEXT"],
-        output_modalities=["TEXT"],
-        supports_streaming=True,
-        supports_tool_use=True,
-        supports_caching=False,
-        max_tokens=32768,
-        default_temperature=0.7
-    ),
-    BedrockModelConfig(
-        model_id="qwen.qwen3-coder-480b-a35b-instruct-v1:0",
-        provider="Qwen (Alibaba)",
-        name="Qwen3 Coder 480B Instruct",
+        name="Qwen3 Coder 480B MoE",
         region="eu-central-1",
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
@@ -712,24 +677,25 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_caching=False,
         supports_reasoning=True,
         reasoning_levels=["low", "medium", "high"],
-        max_tokens=32768,
+        max_tokens=262144,  # 256K context window (up to 1M with extrapolation)
         default_temperature=0.7
     ),
     BedrockModelConfig(
-        model_id="qwen.qwen3-coder-30b-a3b-instruct-v1:0",
+        model_id="qwen.qwen3-coder-30b-a3b-v1:0",
         provider="Qwen (Alibaba)",
-        name="Qwen3 Coder 30B Instruct",
+        name="Qwen3 Coder 30B MoE",
         region="eu-central-1",
         input_modalities=["TEXT"],
         output_modalities=["TEXT"],
         supports_streaming=True,
         supports_tool_use=True,
         supports_caching=False,
-        max_tokens=32768,
+        max_tokens=262144,  # 256K context window
         default_temperature=0.7
     ),
     
     # DeepSeek Models
+    # DeepSeek R1 and V3.1 support chain-of-thought reasoning and large context windows
     BedrockModelConfig(
         model_id="deepseek.deepseek-r1-v1:0",
         provider="DeepSeek",
@@ -742,7 +708,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_caching=False,
         supports_reasoning=True,
         reasoning_levels=["low", "medium", "high"],
-        max_tokens=163840,
+        max_tokens=163840,  # 163K context window - verified
         default_temperature=0.7
     ),
     BedrockModelConfig(
@@ -757,7 +723,7 @@ BEDROCK_MODELS: List[BedrockModelConfig] = [
         supports_caching=False,
         supports_reasoning=True,
         reasoning_levels=["low", "medium", "high"],
-        max_tokens=128000,
+        max_tokens=128000,  # 128K context window - verified
         default_temperature=0.7
     ),
 ]
