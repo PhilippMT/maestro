@@ -180,6 +180,7 @@ nav:
     - Research:
       - user-guide/research/overview.md
       - user-guide/research/parameters.md
+    - Tools: user-guide/tools.md
     - Writing:
       - user-guide/writing/overview.md
     - Documents:
@@ -198,6 +199,9 @@ nav:
       - user-guide/settings/admin.md
   
   - Architecture: architecture/index.md
+  
+  - Integrations:
+    - GitHub Integration: github_integration.md
   
   - Example Reports:
     - example-reports/index.md
